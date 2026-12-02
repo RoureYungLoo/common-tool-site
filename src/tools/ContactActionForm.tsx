@@ -108,8 +108,8 @@ export default function ContactActionForm({ action }: { action: ContactAction })
   }
 
   return <>
-    <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(280px,.9fr)] gap-2 max-[800px]:grid-cols-1">
-      <section className="border border-app-line bg-app-bg p-3">
+    <div className="contact-workspace grid grid-cols-[minmax(0,1.1fr)_minmax(280px,.9fr)] gap-2 max-[800px]:grid-cols-1">
+      <section className="bg-app-bg p-3">
         <div className="mb-3 flex items-center gap-2 text-sm font-bold"><Icon size={18} className="text-app-brand-deep" />{config.title}</div>
         <label className="block-field">
           <span>{config.recipientLabel}</span>
@@ -132,9 +132,9 @@ export default function ContactActionForm({ action }: { action: ContactAction })
           <textarea className="block min-h-[132px] w-full resize-y border border-app-line bg-app-bg p-3 text-sm leading-6 text-app-text outline-none focus:border-app-brand-deep focus:outline-2 focus:outline-app-brand-deep/20" value={message} onChange={(event) => update(setMessage, event.target.value)} placeholder={config.messagePlaceholder} />
         </label>}
       </section>
-      <section className="flex min-w-0 flex-col border border-app-line bg-app-bg p-3">
+      <section className="flex min-w-0 flex-col bg-app-bg p-3">
         <div className="mb-3 text-sm font-bold">操作预览</div>
-        <div className="mb-3 min-h-[76px] border border-app-line bg-app-surface p-3">
+        <div className="mb-3 min-h-[76px] bg-app-surface p-3">
           <span className="mb-2 block text-xs font-bold text-app-muted">系统链接</span>
           <code className="block break-all font-mono text-xs leading-5 text-app-text">{link || "填写信息后生成链接"}</code>
         </div>

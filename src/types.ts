@@ -22,6 +22,5 @@ export interface ToolDefinition {
   category: ToolCategory
   keywords: string[]
   icon: LucideIcon
-  accent: string
   component: LazyExoticComponent<ComponentType>
 }

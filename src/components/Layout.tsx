@@ -16,9 +16,11 @@ export default function Layout() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"))
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark)
-    document.documentElement.style.colorScheme = dark ? "dark" : "light"
-    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute("content", dark ? "#121713" : "#2563eb")
+    const root = document.documentElement
+    root.classList.toggle("dark", dark)
+    root.style.colorScheme = dark ? "dark" : "light"
+    const chromeColor = getComputedStyle(root).getPropertyValue("--browser-chrome").trim()
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute("content", chromeColor)
     try { localStorage.setItem("foldrule-theme", dark ? "dark" : "light") } catch { /* Private mode can deny storage. */ }
   }, [dark])
   useEffect(() => {
@@ -28,7 +30,7 @@ export default function Layout() {
     window.addEventListener("keydown", shortcut)
     return () => window.removeEventListener("keydown", shortcut)
   }, [])
-  const navClass = ({ isActive }: { isActive: boolean }) => `border-b-2 px-0 pt-5 pb-[18px] transition-colors hover:text-app-text ${isActive ? "border-app-brand-deep text-app-text" : "border-transparent"}`
+  const navClass = ({ isActive }: { isActive: boolean }) => `border-b-2 px-0 pt-5 pb-[18px] motion-safe:transition-colors hover:text-app-text ${isActive ? "border-app-brand-deep text-app-brand-deep" : "border-transparent"}`
   return <div className="flex min-h-screen flex-col">
     <header className="sticky top-0 z-30 h-[60px] border-b border-app-line/80 bg-app-bg/90 backdrop-blur-lg max-[540px]:h-14">
       <div className="mx-auto flex h-full w-[calc(100%-2rem)] max-w-[1600px] items-center gap-11 max-[540px]:gap-2.5">
@@ -40,9 +42,9 @@ export default function Layout() {
           </div>
         </div>
         <div className="ml-0 flex items-center gap-2 max-[1100px]:ml-auto">
-          <button type="button" className="flex h-[34px] w-[200px] cursor-text items-center gap-2 border border-app-line bg-app-surface px-2 pl-3 text-app-muted transition-colors hover:border-app-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand-deep max-[800px]:w-10 max-[800px]:justify-center max-[800px]:p-0 max-[540px]:h-11 max-[540px]:w-11" onClick={() => setSearchOpen(true)}><Search size={16} /><span className="text-[13px] max-[800px]:hidden">搜索工具</span><kbd className="ml-auto max-[800px]:hidden">Ctrl K</kbd></button>
-          <button type="button" className="grid h-[34px] w-[34px] place-items-center border border-app-line bg-app-surface transition-colors hover:border-app-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand-deep max-[540px]:h-11 max-[540px]:w-11" onClick={() => setDark(!dark)} aria-label="切换主题">{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
-          <a className="grid h-[34px] w-[34px] place-items-center border border-app-line bg-app-surface transition-colors hover:border-app-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand-deep max-[540px]:hidden" href="https://github.com/roureyungloo/common-tool-site" target="_blank" rel="noreferrer" aria-label="查看 GitHub 仓库"><Code2 size={18} /></a>
+          <button type="button" className="flex h-[34px] w-[200px] cursor-text items-center gap-2 bg-app-soft px-2 pl-3 text-app-muted motion-safe:transition-colors hover:text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand-deep max-[800px]:w-10 max-[800px]:justify-center max-[800px]:p-0 max-[540px]:h-11 max-[540px]:w-11" onClick={() => setSearchOpen(true)} aria-label="搜索工具"><Search size={16} /><span className="text-[13px] max-[800px]:hidden">搜索工具</span><kbd className="ml-auto bg-app-surface max-[800px]:hidden">Ctrl K</kbd></button>
+          <button type="button" className="grid h-[34px] w-[34px] place-items-center motion-safe:transition-colors hover:bg-app-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand-deep max-[540px]:h-11 max-[540px]:w-11" onClick={() => setDark(!dark)} aria-label="切换主题">{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
+          <a className="grid h-[34px] w-[34px] place-items-center motion-safe:transition-colors hover:bg-app-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand-deep max-[540px]:hidden" href="https://github.com/roureyungloo/common-tool-site" target="_blank" rel="noreferrer" aria-label="查看 GitHub 仓库"><Code2 size={18} /></a>
         </div>
       </div>
     </header>

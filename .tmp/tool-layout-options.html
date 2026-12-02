@@ -1,0 +1,76 @@
+<div id="tool-layout-options" aria-label="工具工作区的四种布局">
+  <style>
+    #tool-layout-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.3em 1.2em;
+    }
+    #tool-layout-options figure { min-width: 0; margin: 0; }
+    #tool-layout-options figcaption {
+      margin-bottom: .5em;
+      color: var(--foreground);
+      font-weight: 500;
+    }
+    #tool-layout-options .slots {
+      display: grid;
+      gap: 4px;
+      min-height: 94px;
+    }
+    #tool-layout-options .wide-narrow { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+    #tool-layout-options .left-stack {
+      grid-template: "main top" 1fr "main bottom" 1fr / minmax(0, 2fr) minmax(0, 1fr);
+    }
+    #tool-layout-options .top-stack {
+      grid-template: "main main" 1.3fr "left right" 1fr / repeat(2, minmax(0, 1fr));
+    }
+    #tool-layout-options .wide-center { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); }
+    #tool-layout-options .stack-main { grid-area: main; }
+    #tool-layout-options .slot {
+      display: grid;
+      place-items: center;
+      padding: 5px 7px;
+      min-width: 0;
+      background: var(--muted);
+      color: var(--foreground);
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    #tool-layout-options .slot-main {
+      background: color-mix(in srgb, var(--viz-series-1, var(--blue)) 19%, var(--background));
+    }
+    @media (max-width: 480px) {
+      #tool-layout-options { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <figure>
+    <figcaption>宽窄双列</figcaption>
+    <div class="slots wide-narrow">
+      <div class="slot slot-main">JSON 格式化</div>
+      <div class="slot">时间戳</div>
+    </div>
+  </figure>
+  <figure>
+    <figcaption>左一右二</figcaption>
+    <div class="slots left-stack">
+      <div class="slot slot-main stack-main">JSON 格式化</div>
+      <div class="slot">时间戳</div>
+      <div class="slot">UUID</div>
+    </div>
+  </figure>
+  <figure>
+    <figcaption>上一下二</figcaption>
+    <div class="slots top-stack">
+      <div class="slot slot-main stack-main">文本 Diff</div>
+      <div class="slot">Base64</div>
+      <div class="slot">哈希计算</div>
+    </div>
+  </figure>
+  <figure>
+    <figcaption>中间宽三列</figcaption>
+    <div class="slots wide-center">
+      <div class="slot">Base64</div>
+      <div class="slot slot-main">JWT 解析</div>
+      <div class="slot">时间戳</div>
+    </div>
+  </figure>
+</div>

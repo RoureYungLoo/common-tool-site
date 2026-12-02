@@ -27,5 +27,5 @@ export default function XmlTool() {
     try { setOutput(compact ? parseXml(input) : prettyXml(input)); setError("") }
     catch (reason) { setError(reason instanceof Error ? reason.message : "XML 格式不正确") }
   }
-  return <><ToolWorkspace><EditorPanel label="XML 输入" value={input} onChange={setInput} /><EditorPanel label="处理结果" value={output} readOnly /></ToolWorkspace><div className="tool-controls"><Button onClick={() => run(false)}>格式化</Button><Button className="button-secondary" onClick={() => run(true)}>压缩</Button>{error ? <Status error>{error}</Status> : output && <Status>XML 有效</Status>}</div></>
+  return <><ToolWorkspace><EditorPanel label="XML 输入" value={input} onChange={setInput} onClear={() => { setOutput(""); setError("") }} /><EditorPanel label="处理结果" value={output} readOnly /></ToolWorkspace><div className="tool-controls"><Button onClick={() => run(false)}>格式化</Button><Button className="button-secondary" onClick={() => run(true)}>压缩</Button>{error ? <Status error>{error}</Status> : output && <Status>XML 有效</Status>}</div></>
 }

@@ -11,7 +11,7 @@ export default function UrlTool() {
   }
   return <>
     <ToolWorkspace>
-      <EditorPanel label="输入" value={input} onChange={setInput} placeholder="输入 URL 或编码内容…" />
+      <EditorPanel label="输入" value={input} onChange={setInput} onClear={() => { setOutput(""); setError("") }} placeholder="输入 URL 或编码内容…" />
       <EditorPanel label="输出" value={output} readOnly placeholder="结果会显示在这里" />
     </ToolWorkspace>
     <div className="tool-controls"><Button onClick={() => run(false)}>编码</Button><Button className="button-secondary" onClick={() => run(true)}>解码</Button>{error && <Status error>{error}</Status>}</div>

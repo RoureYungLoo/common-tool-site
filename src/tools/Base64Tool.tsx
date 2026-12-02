@@ -14,7 +14,7 @@ export default function Base64Tool() {
   }
   return <>
     <ToolWorkspace>
-      <EditorPanel label="原始内容" value={input} onChange={setInput} placeholder="输入文本或 Base64…" />
+      <EditorPanel label="原始内容" value={input} onChange={setInput} onClear={() => { setOutput(""); setError("") }} placeholder="输入文本或 Base64…" />
       <EditorPanel label="转换结果" value={output} readOnly placeholder="结果会显示在这里" />
     </ToolWorkspace>
     <div className="tool-controls"><Button onClick={() => run("encode")}>编码</Button><Button className="button-secondary" onClick={() => run("decode")}>解码</Button>{error && <Status error>{error}</Status>}</div>

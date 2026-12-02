@@ -22,7 +22,7 @@ export default function UuidTool() {
       <Button onClick={() => setValues(create(count))}><RefreshCw size={16} />重新生成</Button>
     </div>
     <div className="result-list">
-      <div className="flex min-h-11 items-center justify-between border-b border-app-line bg-app-soft/70 pr-2 pl-3"><span className="text-[13px] font-bold text-app-muted">UUID v4</span><button type="button" className="inline-flex min-h-11 items-center gap-1.5 bg-transparent px-2 text-sm text-app-muted hover:text-app-text focus-visible:outline-2 focus-visible:outline-app-brand-deep" onClick={copy}>{copied ? <Check size={14} /> : <Copy size={14} />}{copyError ? "复制失败" : copied ? "已复制" : "复制全部"}</button></div>
+      <div className="flex min-h-11 items-center justify-between bg-app-soft/80 pr-2 pl-3"><span className="text-[13px] font-bold text-app-muted">UUID v4</span><button type="button" className="inline-flex min-h-11 items-center gap-1.5 bg-transparent px-2 text-sm text-app-muted hover:text-app-text focus-visible:outline-2 focus-visible:outline-app-brand-deep" onClick={copy}>{copied ? <Check size={14} /> : <Copy size={14} />}{copyError ? "复制失败" : copied ? "已复制" : "复制全部"}</button></div>
       {values.map((value, index) => <code key={`${value}-${index}`}>{value}</code>)}
     </div>
   </div>

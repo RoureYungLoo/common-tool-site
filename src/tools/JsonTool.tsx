@@ -17,7 +17,7 @@ export default function JsonTool() {
   }
   return <>
     <ToolWorkspace>
-      <EditorPanel label="输入" value={input} onChange={setInput} placeholder="粘贴 JSON…" language="json" scrollable />
+      <EditorPanel label="输入" value={input} onChange={setInput} onClear={() => { setOutput(""); setError("") }} placeholder="粘贴 JSON…" language="json" scrollable />
       <EditorPanel label="输出" value={output} readOnly placeholder="处理结果会显示在这里" language="json" scrollable />
     </ToolWorkspace>
     <div className="tool-controls">

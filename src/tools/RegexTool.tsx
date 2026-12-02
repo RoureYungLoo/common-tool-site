@@ -9,9 +9,10 @@ export default function RegexTool() {
   useEffect(() => {
     setResult((current) => ({ ...current, error: "", running: true }))
     let worker: Worker | null = null
+    let timeout: number | undefined
     const start = window.setTimeout(() => {
       worker = new Worker(new URL("./regex.worker.ts", import.meta.url), { type: "module" })
-      const timeout = window.setTimeout(() => {
+      timeout = window.setTimeout(() => {
         worker?.terminate()
         worker = null
         setResult({ error: "表达式执行时间过长，已安全终止", output: "", count: 0, running: false })
@@ -32,6 +33,7 @@ export default function RegexTool() {
     }, 160)
     return () => {
       window.clearTimeout(start)
+      window.clearTimeout(timeout)
       worker?.terminate()
     }
   }, [pattern, text, flags])
@@ -44,7 +46,7 @@ export default function RegexTool() {
       <div className="flag-group"><span>标志</span>{["g", "i", "m", "s"].map((flag) => <button key={flag} className={flags.includes(flag) ? "choice active" : "choice"} onClick={() => toggleFlag(flag)}>{flag}</button>)}</div>
     </div>
     <ToolWorkspace>
-      <EditorPanel label="测试文本" value={text} onChange={setText} placeholder="输入需要匹配的文本…" />
+      <EditorPanel label="测试文本" value={text} onChange={setText} onClear={() => setResult({ error: "", output: "", count: 0, running: true })} placeholder="输入需要匹配的文本…" />
       <EditorPanel label={`匹配结果 · ${result.count}`} value={result.output} readOnly />
     </ToolWorkspace>
     <div className="tool-controls">{result.error ? <Status error>{result.error}</Status> : <Status>{result.running ? "正在安全线程中匹配…" : "实时匹配完成"}</Status>}</div>

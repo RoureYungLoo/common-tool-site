@@ -20,7 +20,6 @@ type ToolCatalogEntry = {
   category: ToolCategory
   keywords: string[]
   icon: keyof typeof toolIcons
-  accent: string
   module: string
 }
 
@@ -40,7 +39,6 @@ export const tools: ToolDefinition[] = catalog.map((entry) => {
     seoDescription: entry.seoDescription,
     category: entry.category,
     keywords: entry.keywords,
-    accent: entry.accent,
     icon: toolIcons[entry.icon],
     component: lazy(loader),
   }

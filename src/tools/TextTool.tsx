@@ -8,7 +8,7 @@ export default function TextTool() {
   return <>
     <div className="stat-strip"><span><b>{stats.chars}</b> 字符</span><span><b>{stats.words}</b> 单词</span><span><b>{stats.lines}</b> 行</span></div>
     <ToolWorkspace>
-      <EditorPanel label="输入文本" value={input} onChange={setInput} placeholder="输入文本…" />
+      <EditorPanel label="输入文本" value={input} onChange={setInput} onClear={() => setOutput("")} placeholder="输入文本…" />
       <EditorPanel label="转换结果" value={output} readOnly placeholder="选择下方转换方式" />
     </ToolWorkspace>
     <div className="tool-controls">

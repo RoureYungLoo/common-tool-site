@@ -2,8 +2,8 @@ import { useMemo, useState } from "react"
 import { EditorPanel, Status, ToolWorkspace } from "../components/ui"
 
 function diffLines(before: string, after: string) {
-  const left = before.split(/\r?\n/).slice(0, 250)
-  const right = after.split(/\r?\n/).slice(0, 250)
+  const left = before ? before.split(/\r?\n/).slice(0, 250) : []
+  const right = after ? after.split(/\r?\n/).slice(0, 250) : []
   const table = Array.from({ length: left.length + 1 }, () => Array<number>(right.length + 1).fill(0))
   for (let i = left.length - 1; i >= 0; i--) for (let j = right.length - 1; j >= 0; j--) table[i][j] = left[i] === right[j] ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1])
   const result: string[] = []

@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ChevronLeft, Columns2, Columns3, Grid2X2, Rows2, Rows3, Search, Square, Star } from "lucide-react"
+import { Check, ChevronDown, ChevronLeft, Columns2, Columns3, Grid2X2, PanelRight, Rows2, Rows3, Search, Square, Star, createLucideIcon } from "lucide-react"
 import { Suspense, useEffect, useId, useRef, useState, type ComponentType, type KeyboardEvent } from "react"
 import { Link, Navigate, useParams } from "react-router-dom"
 import { useStoredTools } from "../hooks/useStoredTools"
@@ -8,16 +8,28 @@ import { findTool, searchTools, tools } from "../tools"
 import ErrorBoundary from "../components/ErrorBoundary"
 import { ToolStateScope } from "../components/ui"
 
-type LayoutId = "single" | "columns-2" | "rows-2" | "columns-3" | "rows-3" | "grid-4"
+const LeftStackIcon = createLucideIcon("left-stack", [
+  ["rect", { x: 3, y: 3, width: 18, height: 18, rx: 2, key: "frame" }],
+  ["path", { d: "M15 3v18m0-9h6", key: "dividers" }],
+])
+const WideCenterIcon = createLucideIcon("wide-center", [
+  ["rect", { x: 3, y: 3, width: 18, height: 18, rx: 2, key: "frame" }],
+  ["path", { d: "M8 3v18m8-18v18", key: "dividers" }],
+])
 
-const layouts: { id: LayoutId; name: string; slots: number; icon: ComponentType<{ size?: number }> }[] = [
+const layouts = [
   { id: "single", name: "单窗", slots: 1, icon: Square },
   { id: "columns-2", name: "双列", slots: 2, icon: Columns2 },
   { id: "rows-2", name: "双行", slots: 2, icon: Rows2 },
   { id: "columns-3", name: "三列", slots: 3, icon: Columns3 },
   { id: "rows-3", name: "三行", slots: 3, icon: Rows3 },
   { id: "grid-4", name: "田字", slots: 4, icon: Grid2X2 },
-]
+  { id: "wide-narrow", name: "宽窄双列", slots: 2, icon: PanelRight },
+  { id: "left-stack", name: "左一右二", slots: 3, icon: LeftStackIcon },
+  { id: "wide-center", name: "中间宽三列", slots: 3, icon: WideCenterIcon },
+] as const satisfies readonly { id: string; name: string; slots: number; icon: ComponentType<{ size?: number }> }[]
+
+type LayoutId = (typeof layouts)[number]["id"]
 
 const WORKSPACE_STORAGE_PREFIX = "foldrule-workspace-v1:"
 const isLayoutId = (value: unknown): value is LayoutId => layouts.some((layout) => layout.id === value)
@@ -29,6 +41,9 @@ const layoutGridClasses: Record<LayoutId, string> = {
   "columns-3": "grid-cols-3 max-[800px]:grid-cols-1",
   "rows-3": "grid-cols-1",
   "grid-4": "grid-cols-2 max-[800px]:grid-cols-1",
+  "wide-narrow": "grid-cols-1",
+  "left-stack": "grid-cols-1",
+  "wide-center": "grid-cols-1",
 }
 
 interface PaneState {
@@ -124,11 +139,11 @@ function ToolPicker({ value, paneIndex, onChange }: ToolPickerProps) {
     }
   }
 
-  return <div className="relative min-w-0" ref={rootRef}>
+  return <div className="relative min-w-0 flex-1" ref={rootRef}>
     <button
       ref={triggerRef}
       type="button"
-      className="flex h-11 max-w-full items-center gap-2 border border-transparent bg-transparent px-1.5 text-left text-sm font-semibold hover:border-app-line hover:bg-app-surface focus-visible:outline-2 focus-visible:outline-app-brand-deep"
+      className="pane-tool-button flex h-11 max-w-full items-center gap-2 px-1.5 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-app-brand-deep"
       aria-label={`窗口 ${paneIndex + 1} 的工具：${selectedTool.name}`}
       aria-haspopup="listbox"
       aria-expanded={open}
@@ -141,15 +156,15 @@ function ToolPicker({ value, paneIndex, onChange }: ToolPickerProps) {
         }
       }}
     >
-      <span className={`tool-icon ${selectedTool.accent} grid h-[25px] w-[25px] flex-none place-items-center`}><SelectedIcon size={14} /></span>
+      <span className="tool-icon grid h-[25px] w-[25px] flex-none place-items-center"><SelectedIcon size={14} /></span>
       <span className="min-w-0 truncate">{selectedTool.name}</span>
-      <ChevronDown className={`flex-none text-app-muted transition-transform ${open ? "rotate-180" : ""}`} size={14} />
+      <ChevronDown className={`flex-none text-app-muted motion-safe:transition-transform ${open ? "rotate-180" : ""}`} size={14} />
     </button>
     {open && <div
-      className="absolute top-[calc(100%+6px)] left-0 z-30 w-[min(320px,calc(100vw-48px))] overflow-hidden border border-app-line bg-app-surface p-1 shadow-[0_16px_42px_rgba(24,33,28,.16)]"
+      className="absolute top-[calc(100%+6px)] left-0 z-30 w-full max-w-80 overflow-hidden border border-app-line bg-app-surface p-1 shadow-[0_16px_42px_rgba(24,33,28,.16)]"
       onKeyDown={handleMenuKeyDown}
     >
-      <div className="mb-1 flex h-[42px] items-center gap-2 border border-app-line bg-app-bg px-2 text-app-muted focus-within:border-app-brand-deep focus-within:outline-2 focus-within:outline-app-brand-deep/20">
+      <div className="mb-1 flex h-[42px] items-center gap-2 bg-app-soft px-2 text-app-muted focus-within:outline-2 focus-within:outline-app-brand-deep">
         <Search size={15} />
         <input
           ref={searchRef}
@@ -179,12 +194,12 @@ function ToolPicker({ value, paneIndex, onChange }: ToolPickerProps) {
           type="button"
           role="option"
           tabIndex={-1}
-          className={`flex min-h-11 w-full items-center gap-2 border-0 px-2 py-1 text-left focus-visible:outline-2 focus-visible:outline-app-brand-deep ${selected ? "text-app-brand-deep" : "text-app-text"} ${activeIndex === itemIndex ? "bg-app-soft" : "bg-transparent hover:bg-app-soft"}`}
+          className={`flex min-h-11 w-full items-center gap-2 border-0 px-2 py-1 text-left focus-visible:outline-2 focus-visible:outline-app-brand-deep ${selected ? "text-app-brand-deep" : "text-app-text"} ${activeIndex === itemIndex ? "bg-app-brand-soft" : "bg-transparent hover:bg-app-soft"}`}
           aria-selected={selected}
           onMouseEnter={() => setActiveIndex(itemIndex)}
           onClick={() => chooseTool(item.id)}
         >
-          <span className={`tool-icon ${item.accent} grid h-[29px] w-[29px] flex-none place-items-center`}><ItemIcon size={15} /></span>
+          <span className="tool-icon grid h-[29px] w-[29px] flex-none place-items-center"><ItemIcon size={15} /></span>
           <span className="flex min-w-0 flex-1 items-baseline gap-2"><strong className="truncate text-sm">{item.name}</strong><small className="flex-none text-xs text-app-muted">{item.category}</small></span>
           {selected && <Check className="flex-none text-app-brand-deep" size={15} />}
         </button>
@@ -204,7 +219,7 @@ export default function ToolPage() {
   if (!initialWorkspace.current) initialWorkspace.current = createWorkspace(routeToolId)
   const [layout, setLayout] = useState<LayoutId>(initialWorkspace.current.layout)
   const [panes, setPanes] = useState<PaneState[]>(initialWorkspace.current.panes)
-  const [mountedSlots, setMountedSlots] = useState(initialWorkspace.current.mountedSlots)
+  const [mountedSlots, setMountedSlots] = useState<number>(initialWorkspace.current.mountedSlots)
   const activeRouteRef = useRef(routeToolId)
   const skipPersistRef = useRef(false)
   usePageMeta(
@@ -258,28 +273,26 @@ export default function ToolPage() {
   return <div className="mx-auto w-[calc(100%-2rem)] max-w-[1680px] pt-[38px] pb-8 max-[540px]:pt-[26px]">
     <Link to="/tools" className="mb-[18px] inline-flex min-h-11 items-center gap-1 text-sm text-app-muted hover:text-app-text focus-visible:outline-2 focus-visible:outline-app-brand-deep"><ChevronLeft size={16} />全部工具</Link>
     <div className="mb-[18px] flex items-center justify-between max-[540px]:items-start max-[540px]:gap-3">
-      <div className="flex items-center gap-3 max-[540px]:items-start"><span className={`tool-icon ${tool.accent} grid h-12 w-12 flex-none place-items-center max-[540px]:hidden`}><Icon size={26} /></span><h1 className="my-1 text-[26px] tracking-[-.035em]">{tool.name}</h1></div>
-      <button type="button" className={`flex min-h-11 items-center gap-2 border border-app-line bg-app-surface px-3 text-xs focus-visible:outline-2 focus-visible:outline-app-brand-deep max-[540px]:w-11 max-[540px]:justify-center max-[540px]:px-0 max-[540px]:text-[0] ${favorite ? "border-amber-300 bg-amber-50 text-amber-700 dark:bg-amber-950/30" : ""}`} aria-pressed={favorite} onClick={() => toggleFavorite(tool.id)}><Star size={17} fill={favorite ? "currentColor" : "none"} />{favorite ? "已收藏" : "收藏"}</button>
+      <div className="flex items-center gap-3 max-[540px]:items-start"><span className="tool-icon grid h-12 w-12 flex-none place-items-center max-[540px]:hidden"><Icon size={26} /></span><h1 className="my-1 text-[26px] tracking-[-.035em]">{tool.name}</h1></div>
+      <button type="button" className={`flex min-h-11 items-center gap-2 px-3 text-xs motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-app-brand-deep max-[540px]:w-11 max-[540px]:justify-center max-[540px]:px-0 ${favorite ? "bg-app-brand-soft text-app-brand-deep" : "bg-app-surface hover:bg-app-soft"}`} aria-pressed={favorite} onClick={() => toggleFavorite(tool.id)}><Star size={17} fill={favorite ? "currentColor" : "none"} /><span className="max-[540px]:sr-only">{favorite ? "已收藏" : "收藏"}</span></button>
     </div>
-    <div className="mb-2 flex min-h-[54px] items-center justify-center border border-app-line bg-app-surface px-3 py-1.5">
-      <div className="flex w-full gap-1 bg-app-soft p-0.5" role="group" aria-label="工作区布局">
-        {layouts.map((item) => {
-          const LayoutIcon = item.icon
-          return <button type="button" key={item.id} className={`flex h-11 min-w-0 flex-1 items-center justify-center text-app-muted hover:text-app-text focus-visible:outline-2 focus-visible:outline-app-brand-deep ${layout === item.id ? "bg-app-surface text-app-text shadow-sm" : "bg-transparent"}`} onClick={() => applyLayout(item.id)} aria-label={item.name} aria-pressed={layout === item.id} title={item.name}>
-            <LayoutIcon size={16} />
-          </button>
-        })}
-      </div>
+    <div className="mb-3 grid w-fit max-w-full grid-cols-9 gap-0.5 bg-app-soft p-1 max-[540px]:grid-cols-6" role="group" aria-label="工作区布局">
+      {layouts.map((item) => {
+        const LayoutIcon = item.icon
+        return <button type="button" key={item.id} className="layout-button grid h-11 w-11 place-items-center focus-visible:outline-2 focus-visible:outline-app-brand-deep" onClick={() => applyLayout(item.id)} aria-label={item.name} aria-pressed={layout === item.id} title={item.name}>
+          <LayoutIcon size={16} />
+        </button>
+      })}
     </div>
-    <div className={`multi-workspace layout-${layout} grid items-stretch gap-2 ${layoutGridClasses[layout]}`}>
+    <div className={`multi-workspace layout-${layout} grid items-stretch gap-4 ${layoutGridClasses[layout]}`}>
       {panes.slice(0, mountedSlots).map((pane, index) => {
         const paneTool = findTool(pane.toolId) ?? tool
         const PaneTool = paneTool.component
-        return <section className="workspace-pane flex min-w-0 flex-col" key={pane.key} hidden={index >= slotsFor(layout)}>
-          <div className="flex min-h-[52px] items-center border border-b-0 border-app-line bg-app-soft/60 px-2 py-1">
+        return <section className="workspace-pane flex min-w-0 flex-col bg-app-surface" key={pane.key} hidden={index >= slotsFor(layout)}>
+          <div className="flex min-h-[52px] items-center px-3 pt-1 max-[540px]:px-2">
             <ToolPicker value={paneTool.id} paneIndex={index} onChange={(toolId) => changePaneTool(pane.key, toolId)} />
           </div>
-          <div className="workspace-card min-w-0 flex-1 border border-app-line bg-app-surface p-3 shadow-[0_6px_24px_rgba(24,33,28,.035)] max-[540px]:p-2"><ErrorBoundary compact resetKey={paneTool.id}><Suspense fallback={<div className="grid min-h-64 place-items-center text-sm text-app-muted" role="status">正在加载工具…</div>}><ToolStateScope scope={`${routeToolId}:${index}:${paneTool.id}`}><PaneTool key={paneTool.id} /></ToolStateScope></Suspense></ErrorBoundary></div>
+          <div className="workspace-card min-w-0 flex-1 px-4 pt-2 pb-4 max-[540px]:px-2.5 max-[540px]:pb-2.5"><ErrorBoundary compact resetKey={paneTool.id}><Suspense fallback={<div className="grid min-h-64 place-items-center text-sm text-app-muted" role="status">正在加载工具…</div>}><ToolStateScope scope={`${routeToolId}:${index}:${paneTool.id}`}><PaneTool key={paneTool.id} /></ToolStateScope></Suspense></ErrorBoundary></div>
         </section>
       })}
     </div>

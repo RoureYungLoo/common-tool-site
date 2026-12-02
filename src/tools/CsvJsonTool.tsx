@@ -41,5 +41,5 @@ export default function CsvJsonTool() {
     try { setOutput(mode === "csv" ? JSON.stringify(parseCsv(input), null, 2) : jsonToCsv(input)); setMode(mode); setError("") }
     catch (reason) { setError(reason instanceof Error ? reason.message : "转换失败") }
   }
-  return <><ToolWorkspace><EditorPanel label="输入" value={input} onChange={setInput} language={mode === "json" ? "json" : undefined} /><EditorPanel label="转换结果" value={output} readOnly language={mode === "csv" ? "json" : undefined} /></ToolWorkspace><div className="tool-controls"><Button onClick={() => run("csv")}>CSV → JSON</Button><Button className="button-secondary" onClick={() => run("json")}>JSON → CSV</Button>{error && <Status error>{error}</Status>}</div></>
+  return <><ToolWorkspace><EditorPanel label="输入" value={input} onChange={setInput} onClear={() => { setOutput(""); setError("") }} language={mode === "json" ? "json" : undefined} /><EditorPanel label="转换结果" value={output} readOnly language={mode === "csv" ? "json" : undefined} /></ToolWorkspace><div className="tool-controls"><Button onClick={() => run("csv")}>CSV → JSON</Button><Button className="button-secondary" onClick={() => run("json")}>JSON → CSV</Button>{error && <Status error>{error}</Status>}</div></>
 }
